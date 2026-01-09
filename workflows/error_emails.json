@@ -1,0 +1,110 @@
+{
+  "name": "error_emails",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        0
+      ],
+      "id": "79e94513-611d-47eb-abbe-925f5c6a2778",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "tableId": "errores",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "error",
+              "fieldValue": "={{ $('Error Trigger').item.json.execution.error.message }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        336,
+        0
+      ],
+      "id": "0e3bb496-c754-4bd6-92bf-fbc874ba5356",
+      "name": "guardar_error",
+      "credentials": {
+        "supabaseApi": {
+          "id": "__SUPABASE_CREDENTIAL__",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "__TELEGRAM_CHAT_ID__",
+        "text": "=Error:  {{ $json.execution.error.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        0
+      ],
+      "id": "0d71df64-5e3e-49e5-a1ea-d3d6514d81ac",
+      "name": "notificar_error",
+      "webhookId": "8f0726a7-2dfa-445e-a3bb-dfb2ed3a7540",
+      "credentials": {
+        "telegramApi": {
+          "id": "__TELEGRAM_CREDENTIAL__",
+          "name": "Telegram Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "notificar_error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notificar_error": {
+      "main": [
+        [
+          {
+            "node": "guardar_error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "800293cc-f51a-4067-a660-5650e805935e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "{{N8N_INSTANCE_ID}}"
+  },
+  "id": "892SsMpuCkvGdVTC",
+  "tags": [
+    {
+      "updatedAt": "2025-08-29T18:49:51.911Z",
+      "createdAt": "2025-08-29T18:49:51.911Z",
+      "id": "N8RxTuTKW4knvpRN",
+      "name": "erroresmail"
+    }
+  ]
+}

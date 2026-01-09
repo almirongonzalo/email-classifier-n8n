@@ -1,0 +1,907 @@
+{
+  "name": "clasificador_emails",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "filters": {
+          "includeSpamTrash": true
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2096,
+        192
+      ],
+      "id": "466f587c-ecc1-40c2-856b-276d2ca0776c",
+      "name": "Gmail Trigger",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "alwaysOutputData": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "{{GMAIL_CREDENTIAL_ID}}",
+          "name": "Gmail 0Auth2 Account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "markAsUnread",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}"
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -400,
+        -288
+      ],
+      "id": "92806559-03e4-43fc-9348-58d29bb115ad",
+      "name": "marcar_no_leido",
+      "webhookId": "68f57825-7390-4b80-9fc5-0f2bf807bbd1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "{{GMAIL_CREDENTIAL_ID}}",
+          "name": "Gmail 0Auth2 Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c483707c-c9ca-4435-a84e-b05cd55ed868",
+              "leftValue": "={{ $json.baseid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "4d9aa9f9-4ce4-438a-b631-5e41a809a429",
+              "leftValue": "={{ $('analizador_rapido').item.json.skipProcessing }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {
+          "ignoreCase": false
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1424,
+        96
+      ],
+      "id": "9feeb2c9-3c3e-4085-99e8-674097da6a54",
+      "name": "If",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "SPAM"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -848,
+        192
+      ],
+      "id": "1c2aa1e7-31f3-4dad-a87d-e9e69dc446c1",
+      "name": "spam",
+      "webhookId": "ea516da7-cb6d-47b6-9c48-fce67cc34894",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "{{GMAIL_CREDENTIAL_ID}}",
+          "name": "Gmail 0Auth2 Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_5181492912144992196"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -848,
+        384
+      ],
+      "id": "17831d70-0d73-4e1e-8347-551a5002810b",
+      "name": "no_reply",
+      "webhookId": "ea516da7-cb6d-47b6-9c48-fce67cc34894",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "{{GMAIL_CREDENTIAL_ID}}",
+          "name": "Gmail 0Auth2 Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "MxLgbeHfQVYYlvoV",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/__IMPORT_SUBWORKFLOW_ID__",
+          "cachedResultName": "subworkflow_mailsUrgentes"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {}
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        -400,
+        -96
+      ],
+      "id": "__IMPORT_SUBWORKFLOW_ID__",
+      "name": "Call 'subworkflow_mailsUrgentes'"
+    },
+    {
+      "parameters": {
+        "tableId": "emails",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id_correo",
+              "fieldValue": "={{ $('Gmail Trigger').item.json.id }}"
+            },
+            {
+              "fieldId": "from",
+              "fieldValue": "={{ $('analizador_rapido').item.json.raw_input.From }}"
+            },
+            {
+              "fieldId": "message_body",
+              "fieldValue": "={{ $('analizador_rapido').item.json.raw_input.snippet }}"
+            },
+            {
+              "fieldId": "class",
+              "fieldValue": "=Spam"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        192
+      ],
+      "id": "7b56731c-53e7-4f37-8d0f-afb50952d1a7",
+      "name": "database_emails_spam",
+      "credentials": {
+        "supabaseApi": {
+          "id": "__SUPABASE_CREDENTIAL__",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "emails",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id_correo",
+              "fieldValue": "={{ $('Gmail Trigger').item.json.id }}"
+            },
+            {
+              "fieldId": "from",
+              "fieldValue": "={{ $('analizador_rapido').item.json.raw_input.From }}"
+            },
+            {
+              "fieldId": "message_body",
+              "fieldValue": "={{ $('analizador_rapido').item.json.raw_input.snippet }}"
+            },
+            {
+              "fieldId": "class",
+              "fieldValue": "=No-Reply"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -624,
+        384
+      ],
+      "id": "73d999f9-d431-4273-86dd-d12e31565dd6",
+      "name": "database_emails_noreply",
+      "credentials": {
+        "supabaseApi": {
+          "id": "__SUPABASE_CREDENTIAL__",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_814622320688569768"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        -96
+      ],
+      "id": "cef9adb8-f1c8-4fd7-abd9-3fe769e2d6fe",
+      "name": "urgentes_label",
+      "webhookId": "47c112c8-9228-4143-9162-19eca930f891",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "{{GMAIL_CREDENTIAL_ID}}",
+          "name": "Gmail 0Auth2 Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Node: NormalizeAfterGmailTrigger\n// Colocar justo después del Gmail Trigger.\n// Produce items con:\n//  id_correo, from, subject, snippet, internalDate, labels (array de names),\n//  prefilter_is_spam (bool), prefilter_noreply (bool), skipProcessing (bool), raw_input (debug)\n\nfunction stripAccents(s) {\n  return (s || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\n}\nfunction norm(s) {\n  return stripAccents(String(s || '')).toLowerCase().trim();\n}\n\nconst spamPatterns = [\n  'promo', 'promocion', 'oferta', 'newsletter', 'suscrip', 'unsubscribe',\n  'sale', 'descuento', 'promoción', 'publicidad'\n];\nconst noreplyPatterns = [\n  'no-reply', 'noreply', 'donotreply', 'no responder', 'do-not-reply', 'mailer-daemon', 'postmaster'\n];\n\nconst out = [];\n\nfor (const it of items) {\n  const src = it.json || {};\n  // ID robusto: usa id o threadId, preferentemente id\n  const id = src.id || src.threadId || (src.payload && src.payload.messageId) || null;\n\n  // Remitente / asunto / snippet (varias variantes por cómo llegan)\n  const from = src.From || src.from || src.fromAddress || '';\n  const subject = src.Subject || src.subject || (src.payload && src.payload.headers && src.payload.headers.find(h => h.name && h.name.toLowerCase() === 'subject')?.value) || '';\n  const snippet = src.snippet || src.Snippet || '';\n\n  // labels\n  let labels = [];\n  if (Array.isArray(src.labels)) {\n    labels = src.labels.map(l => l.name || l.id || '').filter(Boolean);\n  } else if (src.payload && Array.isArray(src.payload.headers)) {\n    // intento fallback: buscar headers con Category/Label si existieran\n    labels = [];\n  }\n\n  const fromNorm = norm(from);\n  const subjectNorm = norm(subject);\n  const snippetNorm = norm(snippet);\n\n  // Detectar spam obvio por palabras clave en subject/from/snippet\n  const prefilter_is_spam = spamPatterns.some(p => subjectNorm.includes(p) || fromNorm.includes(p) || snippetNorm.includes(p));\n  const prefilter_noreply = noreplyPatterns.some(p => fromNorm.includes(p) || subjectNorm.includes(p));\n\n  const skipProcessing = prefilter_is_spam || prefilter_noreply;\n\n  out.push({\n    json: {\n      raw_input: src,\n      id_correo: id,\n      remitente: from,\n      asunto: subject,\n      snippet: snippet,\n      internalDate: src.internalDate ? String(src.internalDate) : null,\n      labels,\n      prefilter_is_spam,\n      prefilter_noreply,\n      skipProcessing\n    }\n  });\n}\n\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1872,
+        96
+      ],
+      "id": "8a06675e-30cd-4ee2-b8a8-f2f95236b080",
+      "name": "analizador_rapido"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "emails",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_correo",
+              "keyValue": "={{ $('Gmail Trigger').item.json.id }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -1648,
+        96
+      ],
+      "id": "74d104cb-279d-4a16-9e96-8f75c0a59de3",
+      "name": "buscar_datos",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "__SUPABASE_CREDENTIAL__",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b9f02e7c-bb4c-49b3-a70c-66d4607bb958",
+                    "leftValue": "={{ $('analizador_rapido').item.json.prefilter_is_spam }}",
+                    "rightValue": "=",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "spam"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('analizador_rapido').item.json.prefilter_noreply }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "44636581-3c16-4102-a6af-897449b7eaa1"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "no-reply"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -1200,
+        288
+      ],
+      "id": "395784d4-6006-48e7-b7b5-70275ac7f9c5",
+      "name": "switch"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Eres un clasificador de EMAILS. Responde SOLO con un JSON válido sin texto adicional.",
+              "role": "system"
+            },
+            {
+              "content": "=Clasifica el siguiente correo en una sola de estas etiquetas exactas: \"Spam\", \"Urgente\", \"Normal\".\nDevuelve exactamente este esquema JSON:\n{\n  \"clasificacion\": \"Spam|Urgente|Normal\",\n  \"confidence\": 0.0,\n  \"remitente\":{{ $('Gmail Trigger').item.json.From }},\n  \"asunto\":{{ $('Gmail Trigger').item.json.Subject }},\n  \"snippet\":{{ $('Gmail Trigger').item.json.snippet }},\n  \"id_correo\": {{ $('Gmail Trigger').item.json.id }}\n  \"labels\": (acá anotá: si parece ser un mail para mover a la carpeta \"Spam\", \"No-reply\",si es un mensaje de una persona \"Personal\", \"Urgente\")\n}\n\nEmail:\nRemitente: {{ $('Gmail Trigger').item.json.From }}\nAsunto: {{ $('Gmail Trigger').item.json.Subject }}\nCuerpo: {{ $('analizador_rapido').item.json.raw_input.snippet }}\n\nReglas rápidas:\n- \"Urgente\" = asuntos con deuda, notificaciones de banco u otros que requieren acción pronta.\n- \"Spam\" = promociones, newsletters no solicitadas, phishing sospechoso.\n- \"Normal\" = todo lo demás.\n\n"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {
+          "maxTokens": 200,
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -1200,
+        -96
+      ],
+      "id": "8f5e621d-3a47-4543-b998-ace0eaa6eb9f",
+      "name": "analizador_mail",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "openAiApi": {
+          "id": "__OPENAI_API_KEY__",
+          "name": "OpenAI Account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// === helpers ===\nconst stripAccents = (str) =>\n  (str || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');\n\nconst norm = (s) => stripAccents(String(s || '')).trim().toLowerCase();\n\nfunction extractClassification(raw) {\n  if (!raw) return 'normal';\n\n  let text = typeof raw === 'string' ? raw : JSON.stringify(raw);\n  text = norm(text);\n\n  if (text.includes('urg') || text.includes('prior')) return 'urgente';\n  if (text.includes('spam') || text.includes('promo')) return 'spam';\n  if (text.includes('normal') || text.includes('inform')) return 'normal';\n\n  try {\n    const j = typeof raw === 'string' ? JSON.parse(raw) : raw;\n\n    if (Array.isArray(j)) {\n      if (j[0]?.clasificacion) return norm(j[0].clasificacion);\n      if (j[0]?.message?.content?.clasificacion)\n        return norm(j[0].message.content.clasificacion);\n    }\n\n    if (j?.clasificacion) return norm(j.clasificacion);\n    if (j?.message?.content?.clasificacion)\n      return norm(j.message.content.clasificacion);\n  } catch (e) {\n    // ignore parse error\n  }\n\n  return 'normal';\n}\n\n/**\n * Busca un campo probando varios lugares donde podría estar:\n * - original.prop\n * - original.message.content[prop] (o original.message.content parseado si es string JSON)\n * - original.choices[0].message.content[prop]\n * - rawModelOutput[prop] (con keys case-insensitive)\n *\n * candidates: array de nombres posibles (ej: ['id_correo','id','message_id'])\n */\nfunction findField(original, rawModelOutput, candidates = []) {\n  if (!original && !rawModelOutput) return null;\n\n  const tryGet = (obj, key) =>\n    obj != null && Object.prototype.hasOwnProperty.call(obj, key) ? obj[key] : undefined;\n\n  // 1) Top-level en original\n  for (const c of candidates) {\n    const v = tryGet(original, c);\n    if (v !== undefined && v !== null && v !== '') return v;\n  }\n\n  // 2) original.message.content (o original.content)\n  const maybeContent = original?.message?.content ?? original?.content;\n  let content = maybeContent;\n  if (typeof content === 'string') {\n    try {\n      content = JSON.parse(content);\n    } catch (e) {\n      // queda como string\n    }\n  }\n  if (content && typeof content === 'object') {\n    for (const c of candidates) {\n      if (content[c] !== undefined && content[c] !== null && content[c] !== '')\n        return content[c];\n    }\n    // case-insensitive\n    for (const key of Object.keys(content)) {\n      for (const c of candidates) {\n        if (key.toLowerCase() === c.toLowerCase()) {\n          const v = content[key];\n          if (v !== undefined && v !== null && v !== '') return v;\n        }\n      }\n    }\n  }\n\n  // 3) choices[0].message.content\n  const maybeChoiceContent = original?.choices?.[0]?.message?.content;\n  let choiceContent = maybeChoiceContent;\n  if (typeof choiceContent === 'string') {\n    try {\n      choiceContent = JSON.parse(choiceContent);\n    } catch {}\n  }\n  if (choiceContent && typeof choiceContent === 'object') {\n    for (const c of candidates) {\n      if (choiceContent[c] !== undefined && choiceContent[c] !== null && choiceContent[c] !== '')\n        return choiceContent[c];\n    }\n    for (const key of Object.keys(choiceContent)) {\n      for (const c of candidates) {\n        if (key.toLowerCase() === c.toLowerCase()) {\n          const v = choiceContent[key];\n          if (v !== undefined && v !== null && v !== '') return v;\n        }\n      }\n    }\n  }\n\n  // 4) rawModelOutput (si es objeto o string JSON)\n  let raw = rawModelOutput;\n  if (typeof raw === 'string') {\n    try {\n      raw = JSON.parse(raw);\n    } catch {}\n  }\n  if (raw && typeof raw === 'object') {\n    for (const c of candidates) {\n      if (raw[c] !== undefined && raw[c] !== null && raw[c] !== '') return raw[c];\n    }\n    for (const key of Object.keys(raw)) {\n      for (const c of candidates) {\n        if (key.toLowerCase() === c.toLowerCase()) {\n          const v = raw[key];\n          if (v !== undefined && v !== null && v !== '') return v;\n        }\n      }\n    }\n    // También si el objeto es un array y el primer elemento contiene la info\n    if (Array.isArray(raw) && raw[0] && typeof raw[0] === 'object') {\n      for (const c of candidates) {\n        if (raw[0][c] !== undefined && raw[0][c] !== null && raw[0][c] !== '')\n          return raw[0][c];\n      }\n    }\n  }\n\n  // 5) por si acaso el original tiene campos en otras formas (From, Subject, etc) con mayúsculas\n  for (const key of Object.keys(original || {})) {\n    for (const c of candidates) {\n      if (key.toLowerCase() === c.toLowerCase()) {\n        const v = original[key];\n        if (v !== undefined && v !== null && v !== '') return v;\n      }\n    }\n  }\n\n  return null;\n}\n\n// MAIN\nconst out = [];\n\nfor (const item of items) {\n  const original = item.json || {};\n\n  // 1) Obtener salida cruda del LLM\n  let rawModelOutput =\n    original.response ??\n    original.choices?.[0]?.message?.content ??\n    original?.message?.content ??\n    original ??\n    null;\n\n  // 2) Clasificación\n  const clasificacion = extractClassification(rawModelOutput);\n\n  // 3) Buscar otros campos en múltiples ubicaciones\n  const id_correo = findField(original, rawModelOutput, [\n    'id_correo',\n    'id',\n    'message_id',\n    'mail_id',\n    'idEmail'\n  ]);\n  const remitente = findField(original, rawModelOutput, [\n    'remitente',\n    'from',\n    'sender',\n    'From',\n    'Remitente'\n  ]);\n  const asunto = findField(original, rawModelOutput, [\n    'asunto',\n    'subject',\n    'Subject',\n    'titulo'\n  ]);\n  const snippet = findField(original, rawModelOutput, [\n    'snippet',\n    'preview',\n    'text_snippet'\n  ]);\n  const labels =\n    original.labels ??\n    findField(original, rawModelOutput, ['labels', 'label', 'etiquetas']) ??\n    null;\n  const internalDate =\n    original.internalDate ??\n    original.internaldate ??\n    findField(original, rawModelOutput, ['internalDate', 'internaldate', 'date']) ??\n    null;\n\n  out.push({\n    json: {\n      id_correo: id_correo ?? null,\n      remitente: remitente ?? null,\n      asunto: asunto ?? null,\n      snippet: snippet ?? null,\n      labels: labels ?? null,\n      internalDate: internalDate ?? null,\n      clasificacion\n    }\n  });\n}\n\nreturn out;\n\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -848,
+        -192
+      ],
+      "id": "ce4b6a10-bfb4-41c4-bafb-519f3e03c092",
+      "name": "aclarar_info"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "52f7c0fb-e7e2-429c-bb51-0b6f2610d234",
+                    "leftValue": "={{ $json.clasificacion }}",
+                    "rightValue": "normal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "NORMAL"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "7a6b2c7e-bfdf-439e-864d-bb152e38e224",
+                    "leftValue": "={{ $json.clasificacion }}",
+                    "rightValue": "urgente",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "URGENTE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -624,
+        -192
+      ],
+      "id": "c02a0351-269a-4d3d-874a-3d6bcc4601ac",
+      "name": "normal_urgente"
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "labelIds": [
+          "Label_2002392468409417727"
+        ]
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        -288
+      ],
+      "id": "1a4fe595-f02c-4717-aec0-4aab73f48418",
+      "name": "marcar_personal",
+      "webhookId": "b946f9a2-3f78-4cbc-81ba-2671b3138eb0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "{{GMAIL_CREDENTIAL_ID}}",
+          "name": "Gmail 0Auth2 Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "emails",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id_correo",
+              "fieldValue": "={{ $json.id }}"
+            },
+            {
+              "fieldId": "from",
+              "fieldValue": "={{ $('aclarar_info').item.json.remitente }}"
+            },
+            {
+              "fieldId": "message_body",
+              "fieldValue": "={{ $('aclarar_info').item.json.snippet }}"
+            },
+            {
+              "fieldId": "class",
+              "fieldValue": "={{ $('aclarar_info').item.json.clasificacion }}"
+            },
+            {
+              "fieldId": "asunto",
+              "fieldValue": "={{ $('aclarar_info').item.json.asunto }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -288
+      ],
+      "id": "e4494067-2274-47e8-9c44-c76610154653",
+      "name": "database_normal",
+      "credentials": {
+        "supabaseApi": {
+          "id": "__SUPABASE_CREDENTIAL__",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "emails",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "id_correo",
+              "fieldValue": "={{ $json.id }}"
+            },
+            {
+              "fieldId": "from",
+              "fieldValue": "={{ $('aclarar_info').item.json.remitente }}"
+            },
+            {
+              "fieldId": "message_body",
+              "fieldValue": "={{ $('aclarar_info').item.json.snippet }}"
+            },
+            {
+              "fieldId": "class",
+              "fieldValue": "={{ $('aclarar_info').item.json.clasificacion }}"
+            },
+            {
+              "fieldId": "asunto",
+              "fieldValue": "={{ $('aclarar_info').item.json.asunto }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -96
+      ],
+      "id": "850e5597-ffba-4628-8adb-6bdb39a7e4ae",
+      "name": "database_urgente",
+      "credentials": {
+        "supabaseApi": {
+          "id": "__SUPABASE_CREDENTIAL__",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "errorMessage": "Hubo un error al capturar emails."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -1872,
+        288
+      ],
+      "id": "f241e91e-9c77-41af-a84e-d9acd7903d17",
+      "name": "error_trigger"
+    },
+    {
+      "parameters": {
+        "errorMessage": "El LLM del workflow ha fallado."
+      },
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        0
+      ],
+      "id": "e8831895-483d-4b76-95b6-85e9f37b9877",
+      "name": "error_LLM"
+    },
+    {
+      "parameters": {
+        "content": "# Comienzo del Workflow\n\n## El workflow comienza con un trigger de GMail, se dispara una vez llegado un correo (incluyendo spam).Este mail, en principio,se procesa de forma \"rápida\" vía JavaScript, donde este nodo buscará palabras y etiquetas para caracterizar el mail y quitarle peso al futuro LLM (para evitar saturaciones y reducir costos).\n## Cada mail puede re-procesarse, por lo cual se busca paridades en la base de datos para verificar, y así finalizar o continuar el workflow.\n\n\n\n## Si el trigger falla en el comienzo, se envía una notificacion vía telegram, gracias a la conexión con un \"Error-Workflow\".Y cualquier error en el workflow sera notificado, asi tambien registrado el error.\n",
+        "height": 832,
+        "width": 1088,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2384,
+        -352
+      ],
+      "id": "b4ce33f1-34d4-4879-8a7c-29d689db7532",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n# Irrelevantes\n## Si el correo fue calificado previamente como \"Spam\" o \"No-Reply\", el flujo viajará por este lado; se moverá el correo a su respectiva carpeta y la informacion se guardara en base de datos.",
+        "height": 592,
+        "width": 976,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        160
+      ],
+      "id": "0a7abcd6-401d-4111-88a6-4eddbe2e032a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "# Manejo de e-mails importantes y/o urgentes:\n\n## Si el correo llegó hasta aca, fue calificado como un e-mail de valor para el usuario, de caracteristica personal,urgente,etc.\n\n## Esta sección consta de:\n## -Modelo LLM: procesa el email, lo analiza y califica segun su criterio. Este es un nodo crítico, en caso de error, se notifica automáticamente al usuario.\n## -Nodo Code(JS): Vuelca en limpio la informacion del correo, la del modelo LLM, y emprolija datos para su guardado.\n## -Switch: Si es un e-mail normal> se marca como \"No leído\", se añade a una carpeta \"Personal\" y se gaurda en base de datos la informacion.\n##                Si es un e-mail de caracteristica URGENTE> Se llama al sub-workflow para notificar rápidamente al usuario, enviando los datos del correo y dandole la posibilidad de responder rapidamente vía Telegram. Mientras eso ocurre, el correo se mueve a una carpeta de \"Urgentes\" y se guarda la información en la base de datos.",
+        "height": 912,
+        "width": 1664,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1296,
+        -752
+      ],
+      "id": "9b3004c0-7261-4101-a8f1-91a768cdfa56",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "analizador_rapido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "error_trigger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "marcar_no_leido": {
+      "main": [
+        [
+          {
+            "node": "marcar_personal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "analizador_mail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "spam": {
+      "main": [
+        [
+          {
+            "node": "database_emails_spam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "no_reply": {
+      "main": [
+        [
+          {
+            "node": "database_emails_noreply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'subworkflow_mailsUrgentes'": {
+      "main": [
+        [
+          {
+            "node": "urgentes_label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "urgentes_label": {
+      "main": [
+        [
+          {
+            "node": "database_urgente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analizador_rapido": {
+      "main": [
+        [
+          {
+            "node": "buscar_datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_datos": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "switch": {
+      "main": [
+        [
+          {
+            "node": "spam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "no_reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analizador_mail": {
+      "main": [
+        [
+          {
+            "node": "aclarar_info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "error_LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "aclarar_info": {
+      "main": [
+        [
+          {
+            "node": "normal_urgente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "normal_urgente": {
+      "main": [
+        [
+          {
+            "node": "marcar_no_leido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Call 'subworkflow_mailsUrgentes'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "marcar_personal": {
+      "main": [
+        [
+          {
+            "node": "database_normal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "database_urgente": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "__ERROR_WORKFLOW_ID__"
+  },
+  "versionId": "f3eebdc6-d290-488d-8f0d-af89bb6b3be6",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "{{N8N_INSTANCE_ID}}"
+  },
+  "id": "j4ZMaKv9durqSMXM",
+  "tags": []
+}

@@ -1,0 +1,294 @@
+{
+  "name": "subworkflow_mailsUrgentes",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bcf4f207-06c4-445b-8e25-3eee039b3e78",
+              "leftValue": "={{ $json.data.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1360,
+        -240
+      ],
+      "id": "1a6dd95f-4467-4a49-86a3-f93e3ba85398",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -1808,
+        -240
+      ],
+      "id": "1dfad9d1-8b46-49b9-bf39-62d01abddf24",
+      "name": "When Executed by Another Workflow",
+      "onError": "continueRegularOutput",
+      "notes": "Te ha llegado un mensaje urgente. \nTengo errores para leerlo. Te recomiendo abrir tu mail."
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('When Executed by Another Workflow').item.json.remitente }}",
+        "subject": "=Re:  {{ $('When Executed by Another Workflow').item.json.asunto }}",
+        "message": "={{ $('enviar_mensaje').item.json.data.text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -1168,
+        -368
+      ],
+      "id": "e6f7c95e-af11-4177-a055-3dc28b130149",
+      "name": "responder_email",
+      "webhookId": "e45448cc-76d5-4d14-9930-b472786eef56",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "__GMAIL_CREDENTIAL__",
+          "name": "Gmail OAuth2 Account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1168,
+        -144
+      ],
+      "id": "963e387a-c8d0-4916-908b-074b8e235d6a",
+      "name": "finalizar"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "emails",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "id_correo",
+              "keyValue": "={{ $('When Executed by Another Workflow').item.json.id_correo }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -960,
+        -368
+      ],
+      "id": "eb72359f-1fa5-4892-8dcc-b7199b2692f5",
+      "name": "buscar_fila",
+      "credentials": {
+        "supabaseApi": {
+          "id": "__SUPABASE_CREDENTIAL__",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "emails",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "respondido",
+              "condition": "is",
+              "keyValue": "null"
+            },
+            {
+              "keyName": "id_correo",
+              "condition": "eq",
+              "keyValue": "={{ $json.id_correo }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "respondido",
+              "fieldValue": "true"
+            },
+            {
+              "fieldId": "id_respuesta",
+              "fieldValue": "={{ $('responder_email').item.json.id }}"
+            },
+            {
+              "fieldId": "meesage_and_subject",
+              "fieldValue": "=subject:\nRe:  {{ $('When Executed by Another Workflow').item.json.asunto }}\n\nMensaje:\n{{ $('enviar_mensaje').item.json.data.text }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -736,
+        -368
+      ],
+      "id": "19c85932-206d-4243-bed5-acdf47d4ab5d",
+      "name": "actualizar_datos",
+      "credentials": {
+        "supabaseApi": {
+          "id": "{{SUPABASE_CREDENTIAL_ID}}",
+          "name": "Supabase Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "{{TELEGRAM_CHAT_ID}}",
+        "message": "=Hola, tenes un mensaje urgente en tu correo.\n\nRemitente: {{ $json.remitente }}\n\nAsunto:{{ $json.asunto }}\n\nMensaje:{{ $json.snippet }}\n\n\n\nSi queres responder rapidamente ese mail, toca acá.",
+        "responseType": "freeText",
+        "options": {
+          "messageButtonLabel": "Responder",
+          "responseFormTitle": "ENVIAR MAIL",
+          "responseFormDescription": "Responder a :",
+          "responseFormButtonLabel": "Enviar",
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 20,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1568,
+        -240
+      ],
+      "id": "2c7f9dcc-6a1b-4575-acdf-d611a8d6a8f6",
+      "name": "enviar_mensaje",
+      "webhookId": "5478d7d4-5e60-47ea-8f65-033fed7a0cc5",
+      "credentials": {
+        "telegramApi": {
+          "id": "__TELEGRAM_CHAT_ID__",
+          "name": "Telegram Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "If": {
+      "main": [
+        [
+          {
+            "node": "responder_email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "finalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "enviar_mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "responder_email": {
+      "main": [
+        [
+          {
+            "node": "buscar_fila",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_fila": {
+      "main": [
+        [
+          {
+            "node": "actualizar_datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_mensaje": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "473311ba-466a-43c4-b60a-701dcdc4fe4d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "{{N8N_INSTANCE_ID}}"
+  },
+  "id": "MxLgbeHfQVYYlvoV",
+  "tags": [
+    {
+      "name": "Notificar",
+      "id": "OhlpQnXs8znF7N1W",
+      "updatedAt": "2025-11-17T17:25:33.729Z",
+      "createdAt": "2025-11-17T17:25:33.729Z"
+    },
+    {
+      "updatedAt": "2025-08-28T02:50:09.694Z",
+      "createdAt": "2025-08-28T02:50:09.694Z",
+      "id": "V7YZkYgfUvjlLEDU",
+      "name": "telegram"
+    }
+  ]
+}
