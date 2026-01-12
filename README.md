@@ -76,10 +76,10 @@ Located in `/workflows/`:
 
 ---
 
-## 🚀 Installation
+##  Installation
 
 The following link will take you to the complete installation guide:  
-[INSTALLATION.md](./INSTALLATION.md)
+[installation.md](./installation.md)
 
 ## Author
 
