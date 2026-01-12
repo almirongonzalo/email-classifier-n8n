@@ -1,91 +1,70 @@
-# ========================================
-# Credenciales y datos sensibles
-# ========================================
+# =========================
+# ENV / SECRET FILES
+# =========================
 .env
-*.env
 .env.*
 !.env.example
 
-# ========================================
-# Docker y volúmenes
-# ========================================
-docker-compose.override.yml
-volumes/
-data/
-
-# ========================================
-# n8n específicos
-# ========================================
-.n8n/
-*.db
-*.sqlite
-*.sqlite3
-
-# Base de datos local
+# =========================
+# DOCKER VOLUMES / DATA
+# =========================
 postgres_data/
-pgdata/
+postgres_ai_data/
+mongo_data/
+n8n_data/
 
-# ========================================
-# Logs y temporales
-# ========================================
-*.log
+# =========================
+# N8N
+# =========================
+.n8n/
+*.sqlite
+*.sqlite-journal
+
+# =========================
+# LOGS
+# =========================
 logs/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# ========================================
-# Sistema operativo
-# ========================================
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
+# =========================
+# DOCKER
+# =========================
+docker-compose.override.yml
 
-# Windows
-Thumbs.db
-ehthumbs.db
-Desktop.ini
-
-# Linux
-*~
-
-# ========================================
-# IDEs y editores
-# ========================================
-# VSCode
-.vscode/
-*.code-workspace
-
-# JetBrains (WebStorm, PyCharm, etc.)
-.idea/
-*.iml
-
-# Sublime Text
-*.sublime-project
-*.sublime-workspace
-
-# ========================================
-# Node.js (por si usás algún script)
-# ========================================
+# =========================
+# NODE / JS
+# =========================
 node_modules/
-npm-debug.log
-package-lock.json
-yarn.lock
+dist/
+build/
 
-# ========================================
-# Archivos de respaldo
-# ========================================
-*.bak
-*.backup
+# =========================
+# SYSTEM FILES
+# =========================
+.DS_Store
+Thumbs.db
+
+# =========================
+# IDE / EDITORS
+# =========================
+.vscode/
+.idea/
 *.swp
 *.swo
-*~
 
-# ========================================
-# Archivos grandes o binarios innecesarios
-# ========================================
+# =========================
+# TEMP / CACHE
+# =========================
+.tmp/
+.cache/
+
+# =========================
+# ARCHIVES
+# =========================
 *.zip
+*.tar
 *.tar.gz
 *.rar
-*.7z

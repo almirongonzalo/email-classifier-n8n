@@ -1,84 +1,87 @@
-# Sistema inteligente de automatización y clasificación de emails (n8n)
+# Intelligent Email Automation and Classification System (n8n)
 
-Sistema de automatización de correo electrónico diseñado para **reducir carga operativa**, **priorizar mensajes críticos** y **responder emails urgentes sin ingresar a Gmail**.
+Email automation system designed to **reduce operational workload**, **prioritize critical messages**, and **reply to urgent emails without accessing Gmail**.
 
-Construido con **n8n + OpenAI + Supabase + Gmail + Telegram**.
-
----
-
-## Problema
-
-- Bandejas de entrada saturadas
-- Correos importantes perdidos entre spam
-- Respuestas tardías
-- Tiempo perdido clasificando emails manualmente
-- Falta de alertas en tiempo real
+Built with **n8n + OpenAI + Supabase + Gmail + Telegram**.
 
 ---
 
-## Solución
+## Problem
 
-Este sistema automatiza completamente la gestión de emails:
-
-- Clasificación inteligente con IA (GPT-4o-mini)
-- Prefiltrado en JavaScript para reducir costos de IA
-- Detección de emails urgentes
-- Notificación inmediata vía Telegram
-- Respuesta a correos directamente desde Telegram
-- Registro en base de datos para métricas y control
-- Manejo centralizado de errores y alertas
+- Overloaded inboxes  
+- Important emails lost among spam  
+- Delayed responses  
+- Time wasted manually classifying emails  
+- Lack of real-time alerts  
 
 ---
 
-## Resultados
+## Solution
 
-- Reducción drástica del tiempo de respuesta
-- Priorización automática de correos críticos
-- Menor gasto en IA gracias al prefiltrado
-- Historial completo de emails procesados
-- Alertas automáticas ante fallos del sistema
+This system fully automates email management:
+
+- Intelligent AI-based classification (GPT-4o-mini)  
+- JavaScript pre-filtering to reduce AI costs  
+- Urgent email detection  
+- Immediate notification via Telegram  
+- Reply to emails directly from Telegram  
+- Database logging for metrics and control  
+- Centralized error handling and alerts  
 
 ---
 
-## Arquitectura
+## Results
 
-El sistema está compuesto por **3 workflows independientes**:
+- Drastic reduction in response time  
+- Automatic prioritization of critical emails  
+- Lower AI costs thanks to pre-filtering  
+- Complete history of processed emails  
+- Automatic alerts in case of system failures  
 
-1. **clasificador_emails** → workflow principal
-2. **subworkflow_mailsUrgentes** → notificación y respuesta rápida
-3. **error_emails** → captura y manejo de errores
+---
 
- Diagrama y explicación técnica completa:  
+## Architecture
+
+The system is composed of **3 independent workflows**:
+
+1. **clasificador_emails** → main workflow  
+2. **subworkflow_mailsUrgentes** → notification and quick response  
+3. **error_emails** → error capture and handling  
+
+Complete diagram and technical explanation:  
 `/docs/architecture.md`
 
 ---
 
-## Workflows incluidos
+## Included Workflows
 
-Ubicados en `/workflows/`:
+Located in `/workflows/`:
 
-- `clasificador_emails.json`
-- `subworkflow_mailsUrgentes.json`
-- `error_emails.json`
+- `clasificador_emails.json`  
+- `subworkflow_mailsUrgentes.json`  
+- `error_emails.json`  
 
-> Los workflows están sanitizados y no incluyen credenciales reales.
-
----
-
-## Tecnologías
-
-- n8n (workflows y subworkflows)
-- OpenAI (GPT-4o-mini)
-- Supabase (base de datos)
-- Gmail API
-- Telegram Bot
-- JavaScript (prefiltrado)
+> The workflows are sanitized and do not include real credentials.
 
 ---
 
-## Autor
+## Technologies
+
+- n8n (workflows and subworkflows)  
+- OpenAI (GPT-4o-mini)  
+- Supabase (database)  
+- Gmail API  
+- Telegram Bot  
+- JavaScript (pre-filtering)  
+
+---
+
+## 🚀 Installation
+
+The following link will take you to the complete installation guide:  
+[INSTALLATION.md](./INSTALLATION.md)
+
+## Author
 
 **Almirón Gonzalo**  
-Especialista en automatización con n8n e integración de IA.
-
-
+Automation specialist with n8n and AI integration.
